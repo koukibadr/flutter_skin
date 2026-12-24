@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_skin/constants/fskin_constants.dart';
@@ -22,14 +21,32 @@ class SkinService {
     return _instance;
   }
 
+  String getDeviceOs() {
+    if (kIsWeb) return 'web';
+
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        return 'android';
+      case TargetPlatform.iOS:
+        return 'ios';
+      default:
+        return 'desktop';
+    }
+  }
+
   Future<String?> registerDevice() async {
+    var deviceId = await _cacheService.getDeviceId();
+
+    if (deviceId == null) {
+      deviceId = await _cacheService.saveDeviceId();
+    } else {
+      return deviceId;
+    }
+
     _logger.logMessage('Registering device for the provided apiKey.');
     var client = http.Client();
+
     try {
-      final platform = kIsWeb
-          ? 'web'
-          : Platform
-                .operatingSystem; // You can replace this with actual platform detection logic if needed
       final apiKey = await _cacheService.getApiKey();
       var response = await client
           .post(
@@ -37,8 +54,8 @@ class SkinService {
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
               'apiKey': apiKey,
-              "deviceId": platform,
-              "deviceOS": platform,
+              "deviceId": deviceId,
+              "deviceOS": getDeviceOs(),
             }),
           )
           .timeout(const Duration(seconds: 5));
