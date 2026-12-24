@@ -6,7 +6,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await FlutterSkin.init(
     apiKey:
-        "fsk_9bf2208ed0377701a7f97474ccc3ce3cc9fcc4b7d8299116526c944ff105cdcb",
+        "fsk_07f837fe0a009c61cbf481c11efedcecc89f95bd0328c5ef005ad93c836f5671",
   );
   runApp(const MyApp());
 }

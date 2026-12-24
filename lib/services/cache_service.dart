@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter_skin/models/project_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -52,5 +53,21 @@ class CacheService {
     final prefs = await sharedPreferences;
     await prefs.remove('projectConfig');
     await prefs.remove('lastUpdated');
+  }
+
+  Future<String?> getDeviceId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('fskin_device_id');
+  }
+ 
+  Future<String?> saveDeviceId() async {
+    
+    final prefs = await SharedPreferences.getInstance();
+    final rnd = Random.secure();
+    final bytes = List<int>.generate(16, (_) => rnd.nextInt(256));
+    final id = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    await prefs.setString('fskin_device_id', id);
+
+    return id;
   }
 }
