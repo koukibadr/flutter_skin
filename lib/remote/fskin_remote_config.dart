@@ -15,6 +15,7 @@ class FskinRemoteConfig {
       StreamController<ThemeData>.broadcast();
 
   late String apiKey;
+  String? deviceId;
   ProjectConfig? _cachedConfig;
 
   SkinService? skinService;
@@ -85,13 +86,13 @@ class FskinRemoteConfig {
   }
 
   Future<void> registerDevice() async {
-    await skinService?.registerDevice();
+    deviceId = await skinService?.registerDevice();
   }
 
   Future<void> fetchConfig() async {
     // Call the skin service to fetch skin for developer and project
     //final skin = await SkinService().getSkin(apiKey);
-    _cachedConfig = await skinService?.fetchData();
+    _cachedConfig = await skinService?.fetchData(deviceId: deviceId);
     _skinController.add(ThemeData(colorScheme: _cachedConfig?.skin?.colors));
   }
 
