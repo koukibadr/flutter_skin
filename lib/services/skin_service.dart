@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_skin/constants/fskin_constants.dart';
+import 'package:flutter_skin/models/device_registration_response.dart';
 import 'package:flutter_skin/models/project_config.dart';
 import 'package:flutter_skin/services/cache_service.dart';
 import 'package:flutter_skin/services/fskin_logger.dart';
@@ -21,7 +22,7 @@ class SkinService {
     return _instance;
   }
 
-  Future<void> registerDevice() async {
+  Future<String?> registerDevice() async {
     _logger.logMessage('Registering device for the provided apiKey.');
     var client = http.Client();
     try {
@@ -52,15 +53,21 @@ class SkinService {
           errorObject: response,
         );
       }
+      var decodedResponse =
+          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      var device = DeviceRegistrationResponse.fromMap(decodedResponse);
+
       _logger.logMessage('Device registered successfully.');
+      return device.device?.id;
     } catch (e) {
       _logger.logError('Error registering device: $e', errorObject: e);
+      return null;
     } finally {
       client.close();
     }
   }
 
-  Future<ProjectConfig?> fetchData() async {
+  Future<ProjectConfig?> fetchData({String? deviceId}) async {
     _logger.logMessage('Fetching skin configuration for the provided apiKey.');
     var client = http.Client();
     try {
@@ -69,7 +76,7 @@ class SkinService {
           .post(
             Uri.https(FskinConstants.baseUrl, 'fskin/skin'),
             headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'apiKey': apiKey}),
+            body: jsonEncode({'apiKey': apiKey, "deviceId": deviceId}),
           )
           .timeout(const Duration(seconds: 5));
 
