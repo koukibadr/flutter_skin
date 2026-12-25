@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_skin/constants/fskin_constants.dart';
-import 'package:flutter_skin/models/device_registration_response.dart';
 import 'package:flutter_skin/models/project_config.dart';
 import 'package:flutter_skin/services/cache_service.dart';
 import 'package:flutter_skin/services/fskin_logger.dart';
@@ -37,9 +36,7 @@ class SkinService {
   Future<String?> registerDevice() async {
     var deviceId = await _cacheService.getDeviceId();
 
-    if (deviceId == null) {
-      deviceId = await _cacheService.saveDeviceId();
-    } else {
+    if (deviceId != null) {
       return deviceId;
     }
 
@@ -47,6 +44,8 @@ class SkinService {
     var client = http.Client();
 
     try {
+      deviceId = await _cacheService.genDeviceId();
+
       final apiKey = await _cacheService.getApiKey();
       var response = await client
           .post(
@@ -70,12 +69,15 @@ class SkinService {
           errorObject: response,
         );
       }
-      var decodedResponse =
-          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
-      var device = DeviceRegistrationResponse.fromMap(decodedResponse);
 
       _logger.logMessage('Device registered successfully.');
-      return device.device?.id;
+      final idSaved = await _cacheService.saveDeviceId(deviceId ?? "");
+      if (idSaved) {
+        return deviceId;
+      } else {
+        _logger.logError('Device ID is not cached locally.');
+        return null;
+      }
     } catch (e) {
       _logger.logError('Error registering device: $e', errorObject: e);
       return null;
