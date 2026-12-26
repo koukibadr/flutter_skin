@@ -4,6 +4,7 @@ import 'package:flutter_skin/remote/fskin_remote_config.dart';
 import 'package:flutter_skin/services/cache_service.dart';
 import 'package:flutter_skin/services/skin_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../mocks/skin_model_mocks.dart';
@@ -58,6 +59,8 @@ void main() async {
     });
 
     test('Checking when register device is throwing an error', () async {
+      FskinRemoteConfig? remoteConfig;
+
       try {
         when(
           () => mockSkinService?.fetchData(),
@@ -67,7 +70,7 @@ void main() async {
           () => mockSkinService?.registerDevice(),
         ).thenThrow(Exception('Device registration failed'));
 
-        var remoteConfig = await FskinRemoteConfig.init(
+        remoteConfig = await FskinRemoteConfig.init(
           apiKey: apiKey,
           skinService: mockSkinService,
           cacheService: mockCachingService,
@@ -81,6 +84,53 @@ void main() async {
           contains('Device registration failed'),
         );
       }
+    });
+
+    test('Checking when register device returning null', () async {
+      FskinRemoteConfig? remoteConfig;
+      when(
+        () => mockSkinService?.fetchData(),
+      ).thenAnswer((_) async => ProjectConfig(skin: skinModelMock));
+
+      when(
+        () => mockSkinService?.registerDevice(),
+      ).thenAnswer((_) async => null);
+
+      remoteConfig = await FskinRemoteConfig.init(
+        apiKey: apiKey,
+        skinService: mockSkinService,
+        cacheService: mockCachingService,
+      );
+
+      await FlutterSkin.init(apiKey: apiKey, remoteConfig: remoteConfig);
+
+      expect(remoteConfig.deviceId, null);
+    });
+
+    test('Failing registration should not impace skin fetch', () async {
+      FskinRemoteConfig? remoteConfig;
+      when(
+        () => mockSkinService?.fetchData(),
+      ).thenAnswer((_) async => ProjectConfig(skin: skinModelMock));
+
+      when(
+        () => mockSkinService?.registerDevice(),
+      ).thenAnswer((_) async => null);
+
+      remoteConfig = await FskinRemoteConfig.init(
+        apiKey: apiKey,
+        skinService: mockSkinService,
+        cacheService: mockCachingService,
+      );
+
+      await FlutterSkin.init(apiKey: apiKey, remoteConfig: remoteConfig);
+
+      final fskinInstance = FlutterSkin.singleton;
+      final skin = FlutterSkin.theme;
+
+      expect(fskinInstance.apiKey, apiKey);
+      expect(skin, isA<ThemeData>());
+      expect(skin?.colorScheme.primary, skinModelMock.colors?.primary);
     });
   });
 }
