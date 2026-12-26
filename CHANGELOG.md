@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.0.7 - 2026-12-26
+
+> Usage analytics and brightness color scheme are now available!
+
+### Added
+
+- `FlutterSkin.colorScheme(context)` — returns the light or dark skin color scheme based on the app's current brightness.
+- Device registration for analytics — a random device ID is generated on first launch, cached locally and registered with the FSkin backend.
+- Skin fetch logging — skin fetch requests now include the device ID so each fetch is logged for analytics.
+
+### Changed
+
+- Dark theme tokens now always resolve to `Brightness.dark` and light tokens to `Brightness.light`, instead of relying on the `brightness` value sent with the skin.
+
 ## 0.0.6 - 2026-09-30
 
 > Flutter decoupling and dark theme support is now available!
