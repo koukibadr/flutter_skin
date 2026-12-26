@@ -54,7 +54,7 @@ Sign up at [app.fskin.dev](https://app.fskin.dev), create a project, and copy yo
 
 ```yaml
 dependencies:
-  flutter_skin: ^0.0.6
+  flutter_skin: ^0.0.7
 ```
 
 ```bash
@@ -127,6 +127,19 @@ These map directly to Flutter's `ColorScheme` — `FlutterSkin.toThemeData()` co
 
 The package now supports dark theme tokens and can automatically switch between light and dark themes based on the system settings. You can define a dark theme for your skin in the FSkin dashboard and publish it. The package will automatically switch between light and dark themes based on the system settings.
 
+You can also read the active colors directly. `FlutterSkin.colorScheme(context)` returns the light or dark color scheme of your skin based on the app's current brightness:
+
+```dart
+final colors = FlutterSkin.colorScheme(context);
+
+Container(
+  color: colors.primary,
+  child: Text('Hello', style: TextStyle(color: colors.onPrimary)),
+);
+```
+
+If no skin is available, it falls back to Flutter's default light or dark color scheme.
+
 ### Fonts and Typography
 
 The current skin model supports dynamic fonts and typography styles. You can setup a font or google font for your skin and the package will automatically update the font and typography styles based on SSE updates.
@@ -185,6 +198,15 @@ return MaterialApp(
       );
 
 ```
+
+### Analytics
+
+The package now collects lightweight usage analytics for your skins:
+
+- **Device registration:** on first launch, the package generates a random device ID, caches it locally and registers it with FSkin. The ID isn't tied to the device hardware or to the user, only the platform (`android`, `ios`, `web` or `desktop`) is sent with it.
+- **Skin fetch logging:** every skin fetch includes the device ID, so each fetch is logged for analytics.
+
+Device registration is not a blocker. If it fails (no internet, server error, timeout), the skin is still fetched and applied as usual. No additional setup is required.
 
 ---
 
